@@ -51,3 +51,14 @@
 .varredura { animation: varredura 1.4s ease-in-out infinite; }
 @keyframes varredura { from { top: -6rem; } to { top: 100%; } }
 @media (prefers-reduced-motion: reduce) { .surgir, .varredura { animation: none; } }
+
+/* barra de rolagem fina, sem setas, no azul da marca */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; margin-block: 12px; }
+::-webkit-scrollbar-thumb { background: rgb(143 176 255 / 0.55); border: 3px solid transparent; border-radius: 999px; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgb(27 77 255 / 0.8); }
+::-webkit-scrollbar-button { display: none; }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: rgb(143 176 255 / 0.55) transparent; }
+}

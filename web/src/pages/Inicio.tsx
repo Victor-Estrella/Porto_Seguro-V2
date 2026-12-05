@@ -47,7 +47,7 @@ function BotaoArea({ ativo, Icone, nome, onClick, largo = false }: { ativo: bool
 
 function Item({ feito, texto }: { feito: boolean; texto: string }) {
   return (
-    <li className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition ${feito ? 'border-white/25 bg-white/15 text-white backdrop-blur' : 'border-dashed border-white/30 text-white/70'}`}>
+    <li className={`flex min-w-0 items-center gap-3 rounded-2xl border px-4 py-3 transition ${feito ? 'border-white/25 bg-white/15 text-white backdrop-blur' : 'border-dashed border-white/30 text-white/70'}`}>
       <span className={`grid size-5 shrink-0 place-items-center rounded-full ${feito ? 'bg-laranja text-brand-900' : 'border border-white/40'}`}>{feito && <Check className="size-3" strokeWidth={3} />}</span>
       <span className="min-w-0 truncate">{texto}</span>
     </li>
@@ -149,7 +149,7 @@ export default function Inicio() {
               <h2 className="titulo">Onde está o problema?</h2>
               <p className="mx-auto mt-3 max-w-lg text-white/70">Escolha a parte, conte o sintoma e veja o diagnóstico na hora.</p>
             </div>
-            <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
               <form onSubmit={diagnosticar} className="rv rounded-4xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur sm:p-8">
                 <fieldset>
                   <legend className="mb-3 flex items-center gap-2 text-sm font-bold"><Passo n={1} feito /> Parte do carro</legend>
