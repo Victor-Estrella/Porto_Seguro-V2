@@ -47,8 +47,8 @@ function BotaoArea({ ativo, Icone, nome, onClick, largo = false }: { ativo: bool
 
 function Item({ feito, texto }: { feito: boolean; texto: string }) {
   return (
-    <li className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition ${feito ? 'border-white/15 bg-white/8 text-white' : 'border-dashed border-white/15 text-white/45'}`}>
-      <span className={`grid size-5 shrink-0 place-items-center rounded-full ${feito ? 'bg-laranja text-brand-900' : 'border border-white/25'}`}>{feito && <Check className="size-3" strokeWidth={3} />}</span>
+    <li className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition ${feito ? 'border-white/25 bg-white/15 text-white backdrop-blur' : 'border-dashed border-white/30 text-white/70'}`}>
+      <span className={`grid size-5 shrink-0 place-items-center rounded-full ${feito ? 'bg-laranja text-brand-900' : 'border border-white/40'}`}>{feito && <Check className="size-3" strokeWidth={3} />}</span>
       <span className="min-w-0 truncate">{texto}</span>
     </li>
   )
@@ -189,14 +189,16 @@ export default function Inicio() {
                     <Link to={destino} className="btn mt-5 w-full">Salvar no histórico do meu carro <ArrowRight className="size-4" /></Link>
                   </div>
                 ) : (
-                  <div className="relative flex h-full min-h-96 flex-col justify-between rounded-4xl border border-white/10 bg-linear-to-br from-brand-500/30 via-brand-900 to-brand-900 p-6 sm:p-8">
-                    {enviando && <div className="varredura pointer-events-none absolute inset-x-0 h-24 bg-linear-to-b from-transparent via-ciano/25 to-transparent" aria-hidden />}
+                  <div className="relative flex h-full min-h-96 flex-col justify-between overflow-hidden rounded-4xl bg-linear-to-br from-brand-500 via-brand-600 to-[#0b2590] p-6 shadow-2xl shadow-brand-500/30 sm:p-8">
+                    <div className="absolute -top-24 -right-24 -z-0 size-72 rounded-full bg-ciano/40 blur-3xl" aria-hidden />
+                    <Gauge className="pointer-events-none absolute -right-10 bottom-24 size-64 text-white/[0.07]" strokeWidth={1.25} aria-hidden />
+                    {enviando && <div className="varredura pointer-events-none absolute inset-x-0 h-24 bg-linear-to-b from-transparent via-white/25 to-transparent" aria-hidden />}
                     <div>
-                      <span className={`grid size-14 place-items-center rounded-2xl bg-white/10 ${enviando ? 'animate-pulse text-ciano' : 'text-laranja'}`}><ScanSearch className="size-7" /></span>
-                      <h3 className="mt-5 text-2xl font-bold">{enviando ? 'Analisando o relato…' : 'Prévia do diagnóstico'}</h3>
-                      <p className="mt-2 text-sm text-white/60">O resultado aparece aqui com causas prováveis, urgência e faixa de preço.</p>
+                      <span className={`relative grid size-14 place-items-center rounded-2xl bg-white/15 shadow-inner ${enviando ? 'animate-pulse text-white' : 'text-laranja'}`}><ScanSearch className="size-7" /></span>
+                      <h3 className="relative mt-5 text-2xl font-bold">{enviando ? 'Analisando o relato…' : 'Prévia do diagnóstico'}</h3>
+                      <p className="relative mt-2 text-sm text-white/80">O resultado aparece aqui com causas prováveis, urgência e faixa de preço.</p>
                     </div>
-                    <ul className="mt-8 grid gap-3 text-sm">
+                    <ul className="relative mt-8 grid gap-3 text-sm">
                       <Item feito texto={area ? `Parte: ${AREAS[area]}` : 'Parte: vamos descobrir pelo relato'} />
                       <Item feito={descricao.trim().length > 0} texto={descricao.trim() ? `Sintoma: “${descricao.trim().slice(0, 48)}${descricao.trim().length > 48 ? '…' : ''}”` : 'Sintoma: descreva ao lado'} />
                       <Item feito={false} texto="Clique em Diagnosticar" />
