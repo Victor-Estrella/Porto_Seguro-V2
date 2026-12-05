@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
         $relato = 'Ouço um chiado quando piso no freio';
         $carro->diagnosticos()->create(['descricao' => $relato] + Diagnosticador::analisar($relato));
 
-        foreach ([['Pastilha De Freio', 120], ['Pastilha De Freio', 165], ['Pastilha De Freio', 143], ['Bateria 60Ah', 420], ['Bateria 60Ah', 489], ['Filtro De Óleo', 28], ['Filtro De Óleo', 41], ['Amortecedor Dianteiro', 310]] as [$nome, $preco]) {
+        foreach ([['Pastilha de Freio', 120], ['Pastilha de Freio', 165], ['Pastilha de Freio', 143], ['Bateria 60Ah', 420], ['Bateria 60Ah', 489], ['Filtro de Óleo', 28], ['Filtro de Óleo', 41], ['Amortecedor Dianteiro', 310]] as [$nome, $preco]) {
             $peca = new Peca(compact('nome', 'preco'));
             $peca->user_id = $user->id;
             $peca->save();

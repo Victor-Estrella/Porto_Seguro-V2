@@ -40,7 +40,7 @@ Route::middleware('auth:sanctum')->group(function () {
         ->groupBy('nome')->orderBy('nome')->get());
     Route::post('pecas', function (Request $request) {
         $data = $request->validate(['nome' => ['required', 'string', 'max:80'], 'preco' => ['required', 'numeric', 'between:0.01,1000000']]);
-        $peca = new Peca(['nome' => mb_convert_case(trim($data['nome']), MB_CASE_TITLE), 'preco' => $data['preco']]);
+        $peca = new Peca(['nome' => preg_replace_callback('/ (De|Da|Do|Das|Dos|E) /u', fn ($m) => mb_strtolower($m[0]), mb_convert_case(trim($data['nome']), MB_CASE_TITLE)), 'preco' => $data['preco']]);
         $peca->user_id = $request->user()->id;
         $peca->save();
 
