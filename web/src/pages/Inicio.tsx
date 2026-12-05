@@ -4,9 +4,10 @@ import 'lenis/dist/lenis.css'
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
-import { api, AREAS, session, type Area, type Diagnostico } from '../api'
+import { api, ApiIndisponivel, AREAS, session, type Area, type Diagnostico } from '../api'
 import Avaliacoes from '../components/Avaliacoes'
 import Resultado from '../components/Resultado'
+import { diagnosticarLocal } from '../diagnostico'
 import { Logo } from '../ui'
 
 const Carro3D = lazy(() => import('../three/Carro3D'))
@@ -87,7 +88,9 @@ export default function Inicio() {
     try {
       setResultado(await api<Diagnostico>('/diagnosticar', 'POST', { descricao, area }))
     } catch (err) {
-      setErro((err as Error).message)
+      // sem API publicada, as mesmas regras rodam aqui no navegador
+      if (err instanceof ApiIndisponivel) setResultado(diagnosticarLocal(descricao, area))
+      else setErro((err as Error).message)
     } finally {
       setEnviando(false)
     }
