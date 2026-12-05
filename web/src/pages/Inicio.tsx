@@ -1,4 +1,4 @@
-import { ArrowRight, Car, Gauge, History, MapPin, MessageSquareText, MousePointerClick, Tags, Wrench } from 'lucide-react'
+import { ArrowRight, Car, Check, CircleDot, CircleHelp, Cog, Disc3, Gauge, History, MapPin, MessageSquareText, MousePointerClick, ScanSearch, Sparkles, Tags, Thermometer, Wind, Wrench, Zap, type LucideIcon } from 'lucide-react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
@@ -23,7 +23,36 @@ const recursos = [
   { Icone: MapPin, titulo: 'Oficinas por especialidade', texto: 'Freios, elétrica, pneus: encontre quem resolve o seu problema.' },
 ]
 
+const ICONES: Record<Area, LucideIcon> = { motor: Cog, arrefecimento: Thermometer, freios: Disc3, pneus: CircleDot, eletrica: Zap, escapamento: Wind }
+
 const exemplos = ['Saiu fumaça do capô', 'Chiado quando piso no freio', 'O carro não liga de manhã', 'O volante está vibrando']
+
+function Passo({ n, feito }: { n: number; feito: boolean }) {
+  return (
+    <span className={`grid size-6 place-items-center rounded-full text-xs font-bold transition ${feito ? 'bg-laranja text-brand-900' : 'bg-white/10 text-white/60'}`}>
+      {feito ? <Check className="size-3.5" strokeWidth={3} /> : n}
+    </span>
+  )
+}
+
+function BotaoArea({ ativo, Icone, nome, onClick, largo = false }: { ativo: boolean; Icone: LucideIcon; nome: string; onClick: () => void; largo?: boolean }) {
+  return (
+    <button type="button" aria-pressed={ativo} onClick={onClick}
+      className={`flex items-center justify-center gap-1.5 rounded-2xl ${largo ? 'col-span-full min-h-12 flex-row' : 'min-h-20 flex-col'} border px-2 py-3 text-center text-xs font-bold transition ${ativo ? 'border-laranja bg-laranja/15 text-white shadow-[0_0_0_1px_var(--color-laranja)]' : 'border-white/10 bg-white/[0.03] text-white/70 hover:-translate-y-0.5 hover:border-white/30 hover:text-white'}`}>
+      <Icone className={`size-5 ${ativo ? 'text-laranja' : ''}`} />
+      {nome}
+    </button>
+  )
+}
+
+function Item({ feito, texto }: { feito: boolean; texto: string }) {
+  return (
+    <li className={`flex items-center gap-3 rounded-2xl border px-4 py-3 transition ${feito ? 'border-white/15 bg-white/8 text-white' : 'border-dashed border-white/15 text-white/45'}`}>
+      <span className={`grid size-5 shrink-0 place-items-center rounded-full ${feito ? 'bg-laranja text-brand-900' : 'border border-white/25'}`}>{feito && <Check className="size-3" strokeWidth={3} />}</span>
+      <span className="min-w-0 truncate">{texto}</span>
+    </li>
+  )
+}
 
 export default function Inicio() {
   const destino = session.get() ? '/carros' : '/entrar'
@@ -64,8 +93,6 @@ export default function Inicio() {
     }
   }
 
-  const chip = (ativo: boolean) =>
-    `rounded-full border px-3.5 py-2 text-sm font-bold transition ${ativo ? 'border-laranja bg-laranja text-brand-900' : 'border-white/20 text-white/80 hover:border-white/50 hover:text-white'}`
 
   return (
     <>
@@ -86,6 +113,7 @@ export default function Inicio() {
         <section className="relative isolate overflow-hidden bg-brand-900 text-white">
           <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_70%_55%,rgb(27_77_255/0.45),transparent_55%)]" aria-hidden />
           <div className="absolute inset-0 -z-10 bg-[linear-gradient(rgb(255_255_255/0.04)_1px,transparent_1px),linear-gradient(90deg,rgb(255_255_255/0.04)_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-linear-to-b from-transparent to-brand-900" aria-hidden />
           <div className="wrap grid min-h-svh items-center gap-6 pt-28 pb-10 lg:grid-cols-[1fr_1.15fr] lg:pt-20">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold backdrop-blur">
@@ -113,51 +141,69 @@ export default function Inicio() {
           </div>
         </section>
 
-        <section id="diagnostico" className="bg-brand-900 pb-24 text-white">
-          <div className="wrap grid gap-6 lg:grid-cols-2">
-            <form onSubmit={diagnosticar} className="rv rounded-4xl border border-white/10 bg-white/5 p-6 backdrop-blur sm:p-8">
-              <p className="eyebrow text-ciano">Teste grátis</p>
+        <section id="diagnostico" className="relative isolate overflow-hidden bg-brand-900 pt-6 pb-28 text-white">
+          <div className="absolute top-1/3 left-1/2 -z-10 h-96 w-[60rem] max-w-full -translate-x-1/2 rounded-full bg-brand-500/20 blur-3xl" aria-hidden />
+          <div className="wrap">
+            <div className="rv mb-10 text-center">
+              <p className="eyebrow text-ciano">Teste grátis, sem cadastro</p>
               <h2 className="titulo">Onde está o problema?</h2>
-              <fieldset className="mt-6">
-                <legend className="mb-3 text-sm font-semibold text-white/70">Parte do carro</legend>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" aria-pressed={area === null} onClick={() => setArea(null)} className={chip(area === null)}>Não sei</button>
-                  {(Object.entries(AREAS) as [Area, string][]).map(([codigo, nome]) => (
-                    <button key={codigo} type="button" aria-pressed={area === codigo} onClick={() => setArea(codigo)} className={chip(area === codigo)}>{nome}</button>
+              <p className="mx-auto mt-3 max-w-lg text-white/70">Escolha a parte, conte o sintoma e veja o diagnóstico na hora.</p>
+            </div>
+            <div className="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+              <form onSubmit={diagnosticar} className="rv rounded-4xl border border-white/10 bg-white/[0.04] p-6 shadow-2xl backdrop-blur sm:p-8">
+                <fieldset>
+                  <legend className="mb-3 flex items-center gap-2 text-sm font-bold"><Passo n={1} feito /> Parte do carro</legend>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {(Object.entries(AREAS) as [Area, string][]).map(([codigo, nome]) => (
+                      <BotaoArea key={codigo} ativo={area === codigo} Icone={ICONES[codigo]} nome={nome} onClick={() => setArea(codigo)} />
+                    ))}
+                    <BotaoArea largo ativo={area === null} Icone={CircleHelp} nome="Não sei, descubra pelo relato" onClick={() => setArea(null)} />
+                  </div>
+                </fieldset>
+                <label className="mt-7 block">
+                  <span className="mb-3 flex items-center gap-2 text-sm font-bold"><Passo n={2} feito={descricao.trim().length > 0} /> O que está acontecendo?</span>
+                  <span className="relative block">
+                    <textarea ref={campo} value={descricao} onChange={(e) => setDescricao(e.target.value)} required maxLength={500} rows={3}
+                      placeholder="Ex.: ouço um chiado quando piso no freio"
+                      className="w-full resize-none rounded-2xl border border-white/15 bg-brand-900/60 px-4 py-3 pb-7 text-base text-white transition placeholder:text-white/35 focus:border-ciano focus:bg-brand-900" />
+                    <span className="pointer-events-none absolute right-4 bottom-3 text-xs text-white/40">{descricao.length}/500</span>
+                  </span>
+                </label>
+                <p className="mt-3 flex items-center gap-1.5 text-xs font-semibold text-white/50"><Sparkles className="size-3.5 text-laranja" /> Experimente:</p>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {exemplos.map((ex) => (
+                    <button key={ex} type="button" onClick={() => setDescricao(ex)} className="rounded-full border border-white/10 px-3 py-1.5 text-xs font-semibold text-white/70 transition hover:border-ciano/60 hover:text-white">{ex}</button>
                   ))}
                 </div>
-              </fieldset>
-              <label className="mt-6 block text-sm font-semibold text-white/70">
-                O que está acontecendo?
-                <textarea ref={campo} value={descricao} onChange={(e) => setDescricao(e.target.value)} required maxLength={500} rows={3}
-                  placeholder="Ex.: ouço um chiado quando piso no freio"
-                  className="mt-2 w-full resize-none rounded-2xl border border-white/15 bg-white/8 px-4 py-3 text-base text-white placeholder:text-white/40 focus:border-ciano" />
-              </label>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {exemplos.map((ex) => (
-                  <button key={ex} type="button" onClick={() => setDescricao(ex)} className="rounded-full bg-white/8 px-3 py-1.5 text-xs font-semibold text-white/70 transition hover:bg-white/15 hover:text-white">“{ex}”</button>
-                ))}
-              </div>
-              {erro && <p role="alert" className="mt-4 text-sm font-semibold text-rose-300">{erro}</p>}
-              <button className="btn-acento mt-6 w-full" disabled={enviando}>{enviando ? 'Analisando…' : 'Diagnosticar'}</button>
-            </form>
+                {erro && <p role="alert" className="mt-4 text-sm font-semibold text-rose-300">{erro}</p>}
+                <button className="btn-acento mt-7 w-full py-3.5 text-base disabled:opacity-40" disabled={enviando || !descricao.trim()}>
+                  {enviando ? 'Analisando…' : <>Diagnosticar <ArrowRight className="size-4" /></>}
+                </button>
+              </form>
 
-            <div className="rv rounded-4xl bg-white p-6 text-ink shadow-2xl sm:p-8">
-              {resultado ? (
-                <>
-                  <Resultado d={resultado} />
-                  <p className="mt-5 text-xs text-slate-500">Diagnóstico preliminar e faixa de preço ilustrativa. Confirme sempre com um mecânico.</p>
-                  <Link to={destino} className="btn mt-5 w-full">Salvar no histórico do meu carro <ArrowRight className="size-4" /></Link>
-                </>
-              ) : (
-                <div className="grid h-full place-items-center py-10 text-center">
-                  <div>
-                    <span className="mx-auto grid size-16 place-items-center rounded-2xl bg-brand-100 text-brand-500"><Gauge className="size-8" /></span>
-                    <h3 className="mt-4 text-xl font-bold">O resultado aparece aqui</h3>
-                    <p className="mx-auto mt-2 max-w-xs text-sm text-slate-500">Escolha a parte do carro, descreva o sintoma e clique em Diagnosticar.</p>
+              <div className="rv relative overflow-hidden rounded-4xl" aria-live="polite">
+                {resultado && !enviando ? (
+                  <div key={resultado.titulo + resultado.preco_min} className="surgir h-full rounded-4xl bg-white p-6 text-ink sm:p-8">
+                    <Resultado d={resultado} />
+                    <p className="mt-5 text-xs text-slate-500">Diagnóstico preliminar e faixa de preço ilustrativa. Confirme sempre com um mecânico.</p>
+                    <Link to={destino} className="btn mt-5 w-full">Salvar no histórico do meu carro <ArrowRight className="size-4" /></Link>
                   </div>
-                </div>
-              )}
+                ) : (
+                  <div className="relative flex h-full min-h-96 flex-col justify-between rounded-4xl border border-white/10 bg-linear-to-br from-brand-500/30 via-brand-900 to-brand-900 p-6 sm:p-8">
+                    {enviando && <div className="varredura pointer-events-none absolute inset-x-0 h-24 bg-linear-to-b from-transparent via-ciano/25 to-transparent" aria-hidden />}
+                    <div>
+                      <span className={`grid size-14 place-items-center rounded-2xl bg-white/10 ${enviando ? 'animate-pulse text-ciano' : 'text-laranja'}`}><ScanSearch className="size-7" /></span>
+                      <h3 className="mt-5 text-2xl font-bold">{enviando ? 'Analisando o relato…' : 'Prévia do diagnóstico'}</h3>
+                      <p className="mt-2 text-sm text-white/60">O resultado aparece aqui com causas prováveis, urgência e faixa de preço.</p>
+                    </div>
+                    <ul className="mt-8 grid gap-3 text-sm">
+                      <Item feito texto={area ? `Parte: ${AREAS[area]}` : 'Parte: vamos descobrir pelo relato'} />
+                      <Item feito={descricao.trim().length > 0} texto={descricao.trim() ? `Sintoma: “${descricao.trim().slice(0, 48)}${descricao.trim().length > 48 ? '…' : ''}”` : 'Sintoma: descreva ao lado'} />
+                      <Item feito={false} texto="Clique em Diagnosticar" />
+                    </ul>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </section>
